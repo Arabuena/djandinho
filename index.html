@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DJ Wanderson Soares - Uma viagem musical pelos maiores sucessos Flashback dos anos 70, 80 e 90.">
+  <title>DJ Wanderson Soares | Flashback Music</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#inicio" class="logo">DJ <span>WANDERSON</span> SOARES</a>
+    <nav aria-label="Navegação principal">
+      <a href="#inicio">Início</a>
+      <a href="#decadas">Décadas</a>
+      <a href="#musicas">Músicas</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
+        <span class="eyebrow">A trilha sonora de grandes momentos</span>
+        <h1>VIVA A MAGIA DO <span>FLASHBACK!</span></h1>
+        <p>DJ Wanderson Soares apresenta uma viagem pelos maiores clássicos que marcaram gerações.</p>
+        <a class="primary-button" href="#musicas">EXPLORAR MÚSICAS <span>♫</span></a>
+      </div>
+      <div class="hero-image">
+        <img src="assets/Sem-titulo.jpg" alt="Imagem de destaque do DJ Wanderson Soares">
+      </div>
+      <div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <section class="decades section" id="decadas">
+      <div class="section-heading">
+        <span class="eyebrow">Uma viagem no tempo</span>
+        <h2>ESCOLHA SUA <span>DÉCADA</span></h2>
+        <p>Os sons inesquecíveis que continuam fazendo história.</p>
+      </div>
+      <div class="decade-grid">
+        <a class="decade-card decade-70" href="#musicas" data-decade="70"><strong>70</strong><span>ANOS 70</span><small>Disco e clássicos</small></a>
+        <a class="decade-card decade-80" href="#musicas" data-decade="80"><strong>80</strong><span>ANOS 80</span><small>Pop e Rock</small></a>
+        <a class="decade-card decade-90" href="#musicas" data-decade="90"><strong>90</strong><span>ANOS 90</span><small>Dance e Eurodance</small></a>
+      </div>
+    </section>
+
+    <section class="music-section section" id="musicas">
+      <div class="section-heading">
+        <span class="eyebrow">Seleção especial</span>
+        <h2>GALERIA <span>MUSICAL</span></h2>
+        <p>Escolha um estilo e aproveite os clássicos.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar estilos musicais">
+        <button class="filter active" data-filter="todos">Todos</button>
+        <button class="filter" data-filter="disco">Disco</button>
+        <button class="filter" data-filter="pop">Pop internacional</button>
+        <button class="filter" data-filter="rock">Rock clássico</button>
+        <button class="filter" data-filter="dance">Dance / Eurodance</button>
+        <button class="filter" data-filter="romanticas">Românticas</button>
+      </div>
+      <div class="music-grid" id="music-grid">
+        <article class="music-card" data-category="disco" data-decade="70"><div class="music-art art-disco">DISCO<br>FEVER <span>♫</span></div><div class="music-info"><span class="tag">ANOS 70 · DISCO</span><h3>Disco Classics</h3><p>Grandes sucessos das pistas.</p><button class="youtube-button" data-query="70s disco music classics mix">▶ Assistir no YouTube</button></div></article>
+        <article class="music-card" data-category="pop" data-decade="80"><div class="music-art art-pop">POP<br>80's <span>♫</span></div><div class="music-info"><span class="tag">ANOS 80 · POP</span><h3>Pop Internacional</h3><p>Os hits inesquecíveis dos anos 80.</p><button class="youtube-button" data-query="80s international pop hits mix">▶ Assistir no YouTube</button></div></article>
+        <article class="music-card" data-category="rock" data-decade="80"><div class="music-art art-rock">ROCK<br>CLASSIC <span>♫</span></div><div class="music-info"><span class="tag">ANOS 70/80 · ROCK</span><h3>Rock Clássico</h3><p>Guitarras e sucessos eternos.</p><button class="youtube-button" data-query="classic rock 70s 80s greatest hits mix">▶ Assistir no YouTube</button></div></article>
+        <article class="music-card" data-category="dance" data-decade="90"><div class="music-art art-dance">EURO<br>DANCE <span>♫</span></div><div class="music-info"><span class="tag">ANOS 90 · DANCE</span><h3>Eurodance</h3><p>Energia para não ficar parado.</p><button class="youtube-button" data-query="90s eurodance greatest hits mix">▶ Assistir no YouTube</button></div></article>
+        <article class="music-card" data-category="romanticas" data-decade="80"><div class="music-art art-love">LOVE<br>SONGS <span>♫</span></div><div class="music-info"><span class="tag">FLASHBACK · ROMÂNTICAS</span><h3>Românticas</h3><p>Canções que marcaram histórias.</p><button class="youtube-button" data-query="80s 90s romantic love songs classics mix">▶ Assistir no YouTube</button></div></article>
+        <article class="music-card" data-category="dance" data-decade="90"><div class="music-art art-dance">DANCE<br>90's <span>♫</span></div><div class="music-info"><span class="tag">ANOS 90 · DANCE</span><h3>Dance Hits</h3><p>Os maiores sucessos das pistas.</p><button class="youtube-button" data-query="90s dance hits greatest songs mix">▶ Assistir no YouTube</button></div></article>
+      </div>
+      <div class="video-area" id="video-area" hidden>
+        <div class="video-heading"><h3 id="video-title">Flashback no YouTube</h3><button id="close-video" aria-label="Fechar vídeo">✕</button></div>
+        <iframe id="youtube-frame" title="Vídeo musical do YouTube" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <p>O vídeo será aberto diretamente pelo YouTube. A disponibilidade e os direitos de reprodução dependem do conteúdo selecionado.</p>
+      </div>
+    </section>
+
+    <section class="about section" id="sobre">
+      <div class="about-content"><span class="eyebrow">Música boa não envelhece</span><h2>DJ WANDERSON <span>SOARES</span></h2><p>Um espaço dedicado aos grandes sucessos que atravessaram gerações. Prepare-se para reviver momentos especiais ao som do melhor Flashback internacional.</p><a href="#musicas" class="secondary-button">VAMOS RELEMBRAR? ♫</a></div>
+    </section>
+  </main>
+
+  <footer><a href="#inicio" class="footer-logo">DJ WANDERSON SOARES</a><p>FLASHBACK MUSIC · OS CLÁSSICOS NUNCA MORREM</p><small>© <span id="year"></span> DJ Wanderson Soares. Todos os direitos reservados.</small></footer>
+  <script src="script.js"></script>
+</body>
+</html>
