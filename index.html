@@ -70,7 +70,84 @@
         <article class="music-card" data-category="dance" data-decade="90"><div class="music-art art-dance">DANCE<br>90's <span>♫</span></div><div class="music-info"><span class="tag">ANOS 90 · DANCE</span><h3>Dance Hits</h3><p>Os maiores sucessos das pistas.</p><button class="youtube-button" data-query="90s dance hits greatest songs mix">▶ Assistir no YouTube</button></div></article>
        <article class="music-card" data-category="pop" data-decade="2000"><div class="music-art art-2000">2000's<br>HITS <span>♫</span></div><div class="music-info"><span class="tag">ANOS 2000 · POP E DANCE</span><h3>Flashback Anos 2000</h3><p>Os grandes sucessos internacionais que marcaram os anos 2000.</p><button class="youtube-button" data-query="2000s greatest hits international pop dance music mix">▶ Assistir no YouTube</button></div></article>
       </div>
-      <div class="video-area" id="video-area" hidden>
+      <section class="mp3-playlist" id="playlist-mp3" aria-label="Playlist Flash Back Remix 5">
+       <div class="playlist-cover">
+         <img src="musicas/FLASH BACK REMIX 5 - DJ WANDERSOM SOAREZ/folder.png" alt="Capa Flash Back Remix 5">
+         <span class="eyebrow">DJ WANDERSON SOARES APRESENTA</span>
+         <h3>FLASH BACK <span>REMIX 5</span></h3>
+         <p>22 FAIXAS · FLASHBACK MUSIC</p>
+       </div>
+       <div class="playlist-content">
+         <div class="playlist-heading">
+           <div><span class="tag">COLEÇÃO ESPECIAL</span><h3>MINHA PLAYLIST</h3><p>Escolha uma faixa e curta os clássicos!</p></div>
+           <span class="playlist-count">22 FAIXAS</span>
+         </div>
+         <div class="current-track" aria-live="polite">
+           <span class="playing-indicator">♫</span>
+           <div><small>TOCANDO AGORA</small><strong id="current-track-title">Selecione uma música</strong></div>
+         </div>
+         <audio id="mp3-audio" preload="metadata"></audio>
+         <div class="player-controls">
+           <button type="button" id="previous-track" aria-label="Faixa anterior">⏮</button>
+           <button type="button" id="toggle-play" class="play-main" aria-label="Reproduzir">▶</button>
+           <button type="button" id="next-track" aria-label="Próxima faixa">⏭</button>
+         </div>
+         <div class="audio-progress">
+           <span id="current-time">0:00</span>
+           <input type="range" id="audio-seek" min="0" max="100" value="0" step="0.1" aria-label="Progresso da música">
+           <span id="duration-time">0:00</span>
+         </div>
+         <div class="volume-control"><span>VOLUME</span><input type="range" id="audio-volume" min="0" max="1" value="0.8" step="0.01" aria-label="Volume"></div>
+         <div class="track-list-heading"><h4>LISTA DE FAIXAS</h4><span>22 músicas</span></div>
+         <ol class="track-list" id="track-list"></ol>
+       </div>    </section>
+
+    <section class="mp3-playlist dance-playlist" id="playlist-cd-flashback" aria-label="Playlist CD Flash Back Dance 1">
+      <div class="playlist-cover dance-cover">
+        <img src="musicas/CD Flash Back Dance 1/COVER.jpg" alt="Capa CD Flash Back Dance 1">
+        <span class="eyebrow">DJ WANDERSON SOARES APRESENTA</span>
+        <h3>CD FLASH BACK <span>DANCE 1</span></h3>
+        <p>25 FAIXAS · FLASHBACK DANCE</p>
+      </div>
+      <div class="playlist-content">
+        <div class="playlist-heading">
+          <div>
+            <span class="tag dance-tag">COLEÇÃO DANCE ESPECIAL</span>
+            <h3>FLASH BACK DANCE 1</h3>
+            <p>Uma nova seleção para reviver grandes momentos!</p>
+          </div>
+          <span class="playlist-count dance-count">25 FAIXAS</span>
+        </div>
+        <div class="current-track dance-current-track" aria-live="polite">
+          <span class="playing-indicator dance-indicator">♫</span>
+          <div>
+            <small>TOCANDO AGORA</small>
+            <strong id="dance-current-track-title">Selecione uma música</strong>
+          </div>
+        </div>
+        <audio id="dance-mp3-audio" preload="metadata"></audio>
+        <div class="player-controls dance-player-controls">
+          <button type="button" id="dance-previous-track" aria-label="Faixa anterior">⏮</button>
+          <button type="button" id="dance-toggle-play" class="play-main" aria-label="Reproduzir">▶</button>
+          <button type="button" id="dance-next-track" aria-label="Próxima faixa">⏭</button>
+        </div>
+        <div class="audio-progress">
+          <span id="dance-current-time">0:00</span>
+          <input type="range" id="dance-audio-seek" min="0" max="100" value="0" step="0.1" aria-label="Progresso da música">
+          <span id="dance-duration-time">0:00</span>
+        </div>
+        <div class="volume-control">
+          <span>VOLUME</span>
+          <input type="range" id="dance-audio-volume" min="0" max="1" value="0.8" step="0.01" aria-label="Volume">
+        </div>
+        <div class="track-list-heading">
+          <h4>LISTA DE FAIXAS</h4>
+          <span>25 músicas</span>
+        </div>
+        <ol class="track-list dance-track-list" id="dance-track-list"></ol>
+      </div>
+    </section>
+    <div class="video-area" id="video-area" hidden>
         <div class="video-heading"><h3 id="video-title">Flashback no YouTube</h3><button id="close-video" aria-label="Fechar vídeo">✕</button></div>
         <iframe id="youtube-frame" title="Vídeo musical do YouTube" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         <p>O vídeo será aberto diretamente pelo YouTube. A disponibilidade e os direitos de reprodução dependem do conteúdo selecionado.</p>
