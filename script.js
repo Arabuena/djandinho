@@ -289,55 +289,145 @@ document.querySelectorAll('.playlist-share-button').forEach(button => {
   });
 });
 
-// Curtidas independentes para cada playlist, persistidas neste navegador.
+// Curtidas das playlists.
+// Com Supabase configurado: contagem global + atualiza\u00E7\u00E3o em tempo real.
+// Sem Supabase: fallback local (apenas neste navegador).
 const LOVE_INITIAL_COUNT = 71001;
 const LOVE_STORAGE_PREFIX = 'dj-wanderson-love-';
+const LOVE_TABLE = 'playlist_loves';
 
-function initPlaylistLove() {
-  document.querySelectorAll('.love-button').forEach(button => {
+async function initPlaylistLove() {
+  const buttons = [...document.querySelectorAll('.love-button')];
+  if (!buttons.length) return;
+
+  const playlistIds = [...new Set(buttons.map(btn => btn.dataset.lovePlaylist).filter(Boolean))];
+  const supabaseUrl = (window.SUPABASE_URL || '').trim();
+  const supabaseKey = (window.SUPABASE_ANON_KEY || '').trim();
+  const supabase = supabaseUrl && supabaseKey && window.supabase?.createClient
+    ? window.supabase.createClient(supabaseUrl, supabaseKey)
+    : null;
+
+  const counts = Object.fromEntries(playlistIds.map(id => [id, 0]));
+  const items = [];
+
+  function readLocalLiked(playlistId) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOVE_STORAGE_PREFIX + playlistId));
+      return !!saved?.liked;
+    } catch {
+      return false;
+    }
+  }
+
+  function writeLocal(playlistId, count, liked) {
+    try {
+      localStorage.setItem(LOVE_STORAGE_PREFIX + playlistId, JSON.stringify({ count, liked }));
+    } catch { /* armazenamento indispon\u00EDvel */ }
+  }
+
+  function readLocalCount(playlistId) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOVE_STORAGE_PREFIX + playlistId));
+      return saved && Number.isSafeInteger(saved.count) && saved.count >= 0 ? saved.count : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function renderItem(item) {
+    item.countDisplay.textContent = `${(LOVE_INITIAL_COUNT + (counts[item.playlistId] || 0)).toLocaleString('pt-BR')} avalia\u00E7\u00F5es`;
+    item.button.classList.toggle('is-loved', item.liked);
+    item.button.setAttribute('aria-pressed', String(item.liked));
+    item.button.setAttribute('aria-label', item.liked ? 'Voc\u00EA amou esta playlist. Clique para desfazer.' : 'Amei esta playlist');
+  }
+
+  buttons.forEach(button => {
     const playlistId = button.dataset.lovePlaylist;
     const countDisplay = document.querySelector(`[data-love-count="${playlistId}"]`);
     if (!playlistId || !countDisplay) return;
+    const item = { button, playlistId, countDisplay, liked: readLocalLiked(playlistId) };
+    items.push(item);
+    renderItem(item);
+  });
 
-    const storageKey = LOVE_STORAGE_PREFIX + playlistId;
-    let state = { count: 0, liked: false };
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (saved && Number.isSafeInteger(saved.count) && saved.count >= 0 && typeof saved.liked === 'boolean') {
-        state = saved;
+  if (supabase) {
+    const { data, error } = await supabase.from(LOVE_TABLE).select('playlist_id,count').in('playlist_id', playlistIds);
+    if (error) {
+      console.warn('Supabase: n\u00E3o foi poss\u00EDvel carregar as curtidas. Usando contagem local.', error.message);
+      playlistIds.forEach(id => { counts[id] = readLocalCount(id); });
+    } else {
+      (data || []).forEach(row => {
+        if (row && row.playlist_id in counts) counts[row.playlist_id] = Math.max(0, Number(row.count) || 0);
+      });
+      // garante que todas as playlists existam na tabela
+      const missing = playlistIds.filter(id => !(data || []).some(row => row.playlist_id === id));
+      if (missing.length) {
+        const { error: insertError } = await supabase.from(LOVE_TABLE).insert(missing.map(id => ({ playlist_id: id, count: 0 })));
+        if (insertError) console.warn('Supabase: n\u00E3o foi poss\u00EDvel criar registros iniciais.', insertError.message);
       }
-    } catch (error) {
-      console.warn('Não foi possível recuperar as curtidas desta playlist.');
     }
 
-    function render() {
-      countDisplay.textContent = `${(LOVE_INITIAL_COUNT + state.count).toLocaleString('pt-BR')} avaliações`;
-      button.classList.toggle('is-loved', state.liked);
-      button.setAttribute('aria-pressed', String(state.liked));
-      button.setAttribute('aria-label', state.liked ? 'Você amou esta playlist. Clique para desfazer.' : 'Amei esta playlist');
-    }
+    items.forEach(renderItem);
 
-    button.addEventListener('click', () => {
-      state.liked = !state.liked;
-      state.count = Math.max(0, state.count + (state.liked ? 1 : -1));
+    supabase
+      .channel('playlist-loves-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: LOVE_TABLE }, payload => {
+        const row = payload.new;
+        if (!row || !(row.playlist_id in counts)) return;
+        counts[row.playlist_id] = Math.max(0, Number(row.count) || 0);
+        items.filter(item => item.playlist_id === row.playlist_id).forEach(renderItem);
+      })
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR') console.warn('Supabase Realtime: erro no canal de curtidas.');
+      });
+  } else {
+    // fallback local
+    playlistIds.forEach(id => { counts[id] = readLocalCount(id); });
+    items.forEach(renderItem);
+  }
 
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(state));
-        render();
-      } catch (error) {
-        state.liked = !state.liked;
-        state.count = Math.max(0, state.count + (state.liked ? 1 : -1));
-        render();
-        countDisplay.textContent = 'Não foi possível salvar a avaliação';
+  items.forEach(item => {
+    item.button.addEventListener('click', async () => {
+      const delta = item.liked ? -1 : 1;
+
+      if (!supabase) {
+        item.liked = !item.liked;
+        counts[item.playlistId] = Math.max(0, (counts[item.playlistId] || 0) + delta);
+        writeLocal(item.playlistId, counts[item.playlistId], item.liked);
+        renderItem(item);
+        return;
       }
+
+      item.button.disabled = true;
+      const { data, error } = await supabase.rpc('increment_playlist_love', {
+        p_playlist_id: item.playlistId,
+        p_delta: delta
+      });
+
+      if (error) {
+        item.button.disabled = false;
+        console.warn('Supabase: n\u00E3o foi poss\u00EDvel salvar a avalia\u00E7\u00E3o.', error.message);
+        const previous = item.countDisplay.textContent;
+        item.countDisplay.textContent = 'N\u00E3o foi poss\u00EDvel salvar a avalia\u00E7\u00E3o';
+        setTimeout(() => { item.countDisplay.textContent = previous; }, 2500);
+        return;
+      }
+
+      item.liked = !item.liked;
+      writeLocal(item.playlistId, 0, item.liked); // s\u00F3 persiste o estado \"liked\" localmente
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row && typeof row.count !== 'undefined') {
+        counts[item.playlistId] = Math.max(0, Number(row.count) || 0);
+      } else {
+        counts[item.playlistId] = Math.max(0, (counts[item.playlistId] || 0) + delta);
+      }
+      items.filter(i => i.playlistId === item.playlistId).forEach(renderItem);
+      item.button.disabled = false;
     });
-
-    render();
   });
 }
 
-initPlaylistLove();
+initPlaylistLove().catch(error => console.warn('N\u00E3o foi poss\u00EDvel iniciar as curtidas.', error));
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
