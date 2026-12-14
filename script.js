@@ -340,3 +340,50 @@ function initPlaylistLove() {
 initPlaylistLove();
 
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// Instalação PWA: o navegador controla a confirmação do usuário.
+const installButton = document.getElementById('pwa-install-button');
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.warn('Não foi possível ativar o suporte offline:', error);
+    });
+  });
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installButton) installButton.hidden = false;
+});
+
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const result = await deferredInstallPrompt.userChoice;
+      if (result.outcome === 'accepted') {
+        installButton.textContent = '✓ APLICATIVO INSTALADO';
+        installButton.hidden = true;
+      }
+      deferredInstallPrompt = null;
+      return;
+    }
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) {
+      alert('Para instalar: toque em Compartilhar no Safari e escolha Adicionar à Tela de Início.');
+    } else if (window.matchMedia('(display-mode: standalone)').matches) {
+      alert('O aplicativo já está instalado!');
+    } else {
+      alert('A instalação poderá aparecer no menu do navegador quando os requisitos do PWA forem atendidos.');
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installButton) installButton.hidden = true;
+});

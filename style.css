@@ -15,4 +15,4 @@
 .whatsapp-float:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @media(max-width:560px){.whatsapp-float{right:17px;bottom:18px;width:58px;height:58px;padding:0}.whatsapp-float svg{width:27px;height:27px;min-width:27px}.whatsapp-float:hover{width:58px}.whatsapp-float span{display:none}}
 
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.pwa-install-button{position:fixed;left:20px;bottom:25px;z-index:101;padding:14px 19px;border:1px solid #26e6ff;border-radius:30px;background:linear-gradient(135deg,#26e6ff,#7d48ff);color:#090914;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 0 22px #26e6ff66;cursor:pointer;transition:transform .2s,box-shadow .2s}.pwa-install-button:hover{transform:translateY(-4px);box-shadow:0 0 30px #26e6ff99}.pwa-install-button[hidden]{display:none}@media(max-width:560px){.pwa-install-button{left:12px;bottom:17px;padding:12px 14px;font-size:10px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
