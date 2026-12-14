@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "DJ Wanderson Soares | Flashback Music",
+  "short_name": "DJWS Flashback",
+  "description": "Suas playlists favoritas de Flashback em um aplicativo.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090914",
+  "theme_color": "#090914",
+  "icons": [
+    {
+      "src": "assets/Sem-titulo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
