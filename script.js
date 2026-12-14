@@ -239,4 +239,104 @@ function initPlaylist(config) {
 
 playlists.forEach(initPlaylist);
 
+// Compartilhamento individual com acesso direto à playlist selecionada.
+document.querySelectorAll('.playlist-share-button').forEach(button => {
+  button.addEventListener('click', async () => {
+    const playlistId = button.dataset.sharePlaylist;
+    const playlist = document.getElementById(playlistId);
+    if (!playlist) return;
+
+    const title = playlist.querySelector('.playlist-cover h3')?.textContent.trim() || 'Flashback Music';
+    const url = new URL(window.location.href);
+    url.hash = playlistId;
+
+    const shareData = {
+      title: `${title} | DJ Wanderson Soares`,
+      text: `🎵 Confira esta coleção especial de Flashback do DJ Wanderson Soares! Acesse diretamente a playlist e aproveite as músicas.`,
+      url: url.href
+    };
+
+    const originalText = button.innerHTML;
+
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url.href);
+        button.innerHTML = '✓ LINK COPIADO!';
+      } else {
+        const temporaryInput = document.createElement('textarea');
+        temporaryInput.value = url.href;
+        temporaryInput.style.position = 'fixed';
+        temporaryInput.style.opacity = '0';
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand('copy');
+        temporaryInput.remove();
+        button.innerHTML = copied ? '✓ LINK COPIADO!' : 'LINK INDISPONÍVEL';
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        button.innerHTML = 'NÃO FOI POSSÍVEL COMPARTILHAR';
+      }
+    }
+
+    if (button.innerHTML !== originalText) {
+      setTimeout(() => {
+        button.innerHTML = originalText;
+      }, 2500);
+    }
+  });
+});
+
+// Curtidas independentes para cada playlist, persistidas neste navegador.
+const LOVE_INITIAL_COUNT = 71001;
+const LOVE_STORAGE_PREFIX = 'dj-wanderson-love-';
+
+function initPlaylistLove() {
+  document.querySelectorAll('.love-button').forEach(button => {
+    const playlistId = button.dataset.lovePlaylist;
+    const countDisplay = document.querySelector(`[data-love-count="${playlistId}"]`);
+    if (!playlistId || !countDisplay) return;
+
+    const storageKey = LOVE_STORAGE_PREFIX + playlistId;
+    let state = { count: 0, liked: false };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved && Number.isSafeInteger(saved.count) && saved.count >= 0 && typeof saved.liked === 'boolean') {
+        state = saved;
+      }
+    } catch (error) {
+      console.warn('Não foi possível recuperar as curtidas desta playlist.');
+    }
+
+    function render() {
+      countDisplay.textContent = `${(LOVE_INITIAL_COUNT + state.count).toLocaleString('pt-BR')} avaliações`;
+      button.classList.toggle('is-loved', state.liked);
+      button.setAttribute('aria-pressed', String(state.liked));
+      button.setAttribute('aria-label', state.liked ? 'Você amou esta playlist. Clique para desfazer.' : 'Amei esta playlist');
+    }
+
+    button.addEventListener('click', () => {
+      state.liked = !state.liked;
+      state.count = Math.max(0, state.count + (state.liked ? 1 : -1));
+
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        render();
+      } catch (error) {
+        state.liked = !state.liked;
+        state.count = Math.max(0, state.count + (state.liked ? 1 : -1));
+        render();
+        countDisplay.textContent = 'Não foi possível salvar a avaliação';
+      }
+    });
+
+    render();
+  });
+}
+
+initPlaylistLove();
+
 document.getElementById('year').textContent = new Date().getFullYear();
