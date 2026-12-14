@@ -70,7 +70,7 @@
         <article class="music-card" data-category="dance" data-decade="90"><div class="music-art art-dance">DANCE<br>90's <span>♫</span></div><div class="music-info"><span class="tag">ANOS 90 · DANCE</span><h3>Dance Hits</h3><p>Os maiores sucessos das pistas.</p><button class="youtube-button" data-query="90s dance hits greatest songs mix">▶ Assistir no YouTube</button></div></article>
        <article class="music-card" data-category="pop" data-decade="2000"><div class="music-art art-2000">2000's<br>HITS <span>♫</span></div><div class="music-info"><span class="tag">ANOS 2000 · POP E DANCE</span><h3>Flashback Anos 2000</h3><p>Os grandes sucessos internacionais que marcaram os anos 2000.</p><button class="youtube-button" data-query="2000s greatest hits international pop dance music mix">▶ Assistir no YouTube</button></div></article>
       </div>
-      <section class="mp3-playlist" id="playlist-mp3" aria-label="Playlist Flash Back Remix 5">
+      <section class="mp3-playlist remix-playlist" id="playlist-mp3" aria-label="Playlist Flash Back Remix 5">
        <div class="playlist-cover">
          <img src="musicas/FLASH BACK REMIX 5 - DJ WANDERSOM SOAREZ/folder.png" alt="Capa Flash Back Remix 5">
          <span class="eyebrow">DJ WANDERSON SOARES APRESENTA</span>
@@ -147,6 +147,53 @@
         <ol class="track-list dance-track-list" id="dance-track-list"></ol>
       </div>
     </section>
+
+    <section class="mp3-playlist remeke-playlist" id="playlist-remeke-4" aria-label="Playlist Flash Back Dance Remeke 4 - 2025">
+      <div class="playlist-cover remeke-cover">
+        <img src="musicas/Flash Back Dance Remeke 4 - 2025/folder.png" alt="Capa Flash Back Dance Remeke 4 - 2025">
+        <span class="eyebrow">DJ WANDERSON SOARES APRESENTA</span>
+        <h3>FLASH BACK DANCE <span>REMEKE 4</span></h3>
+        <p>20 FAIXAS · FLASHBACK DANCE 2025</p>
+      </div>
+      <div class="playlist-content">
+        <div class="playlist-heading">
+          <div>
+            <span class="tag remeke-tag">COLEÇÃO DANCE 2025</span>
+            <h3>FLASH BACK DANCE REMEKE 4</h3>
+            <p>Uma nova seleção para reviver grandes momentos!</p>
+          </div>
+          <span class="playlist-count remeke-count">20 FAIXAS</span>
+        </div>
+        <div class="current-track remeke-current-track" aria-live="polite">
+          <span class="playing-indicator remeke-indicator">♫</span>
+          <div>
+            <small>TOCANDO AGORA</small>
+            <strong id="remeke-current-track-title">Selecione uma música</strong>
+          </div>
+        </div>
+        <audio id="remeke-mp3-audio" preload="metadata"></audio>
+        <div class="player-controls remeke-player-controls">
+          <button type="button" id="remeke-previous-track" aria-label="Faixa anterior">⏮</button>
+          <button type="button" id="remeke-toggle-play" class="play-main" aria-label="Reproduzir">▶</button>
+          <button type="button" id="remeke-next-track" aria-label="Próxima faixa">⏭</button>
+        </div>
+        <div class="audio-progress">
+          <span id="remeke-current-time">0:00</span>
+          <input type="range" id="remeke-audio-seek" min="0" max="100" value="0" step="0.1" aria-label="Progresso da música">
+          <span id="remeke-duration-time">0:00</span>
+        </div>
+        <div class="volume-control">
+          <span>VOLUME</span>
+          <input type="range" id="remeke-audio-volume" min="0" max="1" value="0.8" step="0.01" aria-label="Volume">
+        </div>
+        <div class="track-list-heading">
+          <h4>LISTA DE FAIXAS</h4>
+          <span>20 músicas</span>
+        </div>
+        <ol class="track-list remeke-track-list" id="remeke-track-list"></ol>
+      </div>
+    </section>
+
     <div class="video-area" id="video-area" hidden>
         <div class="video-heading"><h3 id="video-title">Flashback no YouTube</h3><button id="close-video" aria-label="Fechar vídeo">✕</button></div>
         <iframe id="youtube-frame" title="Vídeo musical do YouTube" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
