@@ -1,10 +1,12 @@
-const CACHE_NAME = 'djws-flashback-v2';
+const CACHE_NAME = 'djws-flashback-v3';
 const APP_FILES = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './manifest.json',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './assets/Sem-titulo.jpg'
 ];
 
