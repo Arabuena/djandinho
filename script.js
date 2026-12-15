@@ -439,6 +439,10 @@ function initInstallAndBackToTop() {
   const backToTopButton = document.getElementById('back-to-top');
   let deferredInstallPrompt = null;
 
+  // Garante que o botão 'BAIXE O APP' fique sempre visível,
+  // independentemente do evento beforeinstallprompt.
+  if (installButton) installButton.hidden = false;
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(error => {
@@ -479,15 +483,17 @@ function initInstallAndBackToTop() {
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    if (installButton) installButton.hidden = true;
+    if (installButton) {
+      installButton.textContent = '✓ APLICATIVO INSTALADO';
+      installButton.hidden = false;
+    }
   });
 
-  // Fallback de visibilidade: em iOS e quando o app já está instalado o evento
-  // beforeinstallprompt não é disparado, então exibimos o botão manualmente.
+  // Fallback de visibilidade: o botão fica sempre visível. Em iOS e quando o app
+  // já está instalado o evento beforeinstallprompt não é disparado, então o clique
+  // exibe instruções manuais de instalação.
   if (installButton) {
-    const isIOSDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isIOSDevice || isStandalone) installButton.hidden = false;
+    installButton.hidden = false;
   }
 
   // Botão voltar ao topo: aparece após rolar a página e rola suavemente ao topo ao clicar.
