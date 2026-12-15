@@ -431,49 +431,81 @@ initPlaylistLove().catch(error => console.warn('N\u00E3o foi poss\u00EDvel inici
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Instalação PWA: o navegador controla a confirmação do usuário.
-const installButton = document.getElementById('pwa-install-button');
-let deferredInstallPrompt = null;
+// Inicialização de instalação PWA e botão voltar ao topo.
+// Executada após o DOM estar pronto, pois os botões #pwa-install-button e #back-to-top
+// aparecem no HTML DEPOIS de <script src="script.js">.
+function initInstallAndBackToTop() {
+  const installButton = document.getElementById('pwa-install-button');
+  const backToTopButton = document.getElementById('back-to-top');
+  let deferredInstallPrompt = null;
 
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(error => {
-      console.warn('Não foi possível ativar o suporte offline:', error);
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(error => {
+        console.warn('Não foi possível ativar o suporte offline:', error);
+      });
     });
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.hidden = false;
   });
-}
 
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  if (installButton) installButton.hidden = false;
-});
-
-if (installButton) {
-  installButton.addEventListener('click', async () => {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const result = await deferredInstallPrompt.userChoice;
-      if (result.outcome === 'accepted') {
-        installButton.textContent = '✓ APLICATIVO INSTALADO';
-        installButton.hidden = true;
+  if (installButton) {
+    installButton.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const result = await deferredInstallPrompt.userChoice;
+        if (result.outcome === 'accepted') {
+          installButton.textContent = '✓ APLICATIVO INSTALADO';
+          installButton.hidden = true;
+        }
+        deferredInstallPrompt = null;
+        return;
       }
-      deferredInstallPrompt = null;
-      return;
-    }
 
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (isIOS) {
-      alert('Para instalar: toque em Compartilhar no Safari e escolha Adicionar à Tela de Início.');
-    } else if (window.matchMedia('(display-mode: standalone)').matches) {
-      alert('O aplicativo já está instalado!');
-    } else {
-      alert('A instalação poderá aparecer no menu do navegador quando os requisitos do PWA forem atendidos.');
-    }
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIOS) {
+        alert('Para instalar: toque em Compartilhar no Safari e escolha Adicionar à Tela de Início.');
+      } else if (window.matchMedia('(display-mode: standalone)').matches) {
+        alert('O aplicativo já está instalado!');
+      } else {
+        alert('A instalação poderá aparecer no menu do navegador quando os requisitos do PWA forem atendidos.');
+      }
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installButton) installButton.hidden = true;
   });
+
+  // Fallback de visibilidade: em iOS e quando o app já está instalado o evento
+  // beforeinstallprompt não é disparado, então exibimos o botão manualmente.
+  if (installButton) {
+    const isIOSDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIOSDevice || isStandalone) installButton.hidden = false;
+  }
+
+  // Botão voltar ao topo: aparece após rolar a página e rola suavemente ao topo ao clicar.
+  if (backToTopButton) {
+    const toggleBackToTop = () => {
+      const show = window.scrollY > 400;
+      backToTopButton.hidden = !show;
+    };
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    toggleBackToTop();
+    backToTopButton.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 }
 
-window.addEventListener('appinstalled', () => {
-  deferredInstallPrompt = null;
-  if (installButton) installButton.hidden = true;
-});
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initInstallAndBackToTop);
+} else {
+  initInstallAndBackToTop();
+}
