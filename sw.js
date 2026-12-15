@@ -1,4 +1,4 @@
-const CACHE_NAME = 'djws-flashback-v1';
+const CACHE_NAME = 'djws-flashback-v2';
 const APP_FILES = [
   './',
   './index.html',
@@ -28,8 +28,15 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
 
+  // Nunca interceptar Supabase, CDN do supabase-js, YouTube ou qualquer origem externa.
+  if (url.origin !== self.location.origin) return;
+
+  // Nunca cachear áudio (mp3) para evitar reprodução presa em cache.
+  if (url.pathname.toLowerCase().endsWith('.mp3')) return;
+
+  // Navegação: network-first com fallback para o index em cache.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(response => {
@@ -43,16 +50,35 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
+  // App shell (html/css/js/manifest): network-first para sempre pegar a versão nova.
+  const appShellPaths = ['/index.html', '/style.css', '/script.js', '/manifest.json', '/'];
+  const isAppShell = appShellPaths.some(path => url.pathname === path || url.pathname.endsWith(path));
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(request).then(response => {
         if (response.ok && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
         return response;
-      });
+      }).catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Demais assets same-origin (imagens): cache-first com atualização em background.
+  event.respondWith(
+    caches.match(request).then(cached => {
+      const networkFetch = fetch(request).then(response => {
+        if (response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => cached);
+
+      return cached || networkFetch;
     })
   );
 });
