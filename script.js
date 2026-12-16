@@ -231,6 +231,53 @@ function initPlaylist(config) {
     }
   });
 
+  // Media Session API: permite controle na tela de bloqueio e evita que o sistema
+  // interrompa o áudio quando a tela apaga (especialmente em Android/iOS).
+  if ('mediaSession' in navigator) {
+    const setMediaSession = () => {
+      const track = tracks[current];
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: 'DJ Wanderson Soares',
+        album: 'Flashback Music',
+        artwork: [
+          { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }
+        ]
+      });
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (audio.paused) audio.play().catch(() => {});
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (!audio.paused) audio.pause();
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        playTrack((current - 1 + tracks.length) % tracks.length);
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        playTrack((current + 1) % tracks.length);
+      });
+    };
+    setMediaSession();
+    audio.addEventListener('play', setMediaSession);
+    audio.addEventListener('loadedmetadata', setMediaSession);
+  }
+
+  // Retoma a reprodução se o navegador pausar o áudio ao bloquear/desbloquear a tela.
+  let wasPlayingBeforeHide = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      wasPlayingBeforeHide = !audio.paused && !audio.ended;
+    } else if (wasPlayingBeforeHide && audio.paused && audio.src) {
+      audio.play().catch(() => {});
+      wasPlayingBeforeHide = false;
+    }
+  });
+
+  // iOS: evita que o áudio seja interrompido ao bloquear a tela.
+  audio.setAttribute('playsinline', '');
+  audio.setAttribute('webkit-playsinline', '');
+
   audio.addEventListener('error', () => {
     titleEl.textContent = `${tracks[current].title} · Erro ao carregar arquivo`;
     playBtn.textContent = '▶';
