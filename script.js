@@ -28,9 +28,10 @@ document.querySelectorAll('.decade-card').forEach(link => {
 
 document.querySelectorAll('.youtube-button').forEach(button => {
   button.addEventListener('click', () => {
-    const query = button.dataset.query;
+    const videoUrl = button.dataset.video;
+    if (!videoUrl) return;
     videoTitle.textContent = button.closest('.music-card').querySelector('h3').textContent;
-    frame.src = `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(query)}`;
+    frame.src = videoUrl;
     videoArea.hidden = false;
     videoArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
@@ -126,6 +127,7 @@ function initPlaylist(config) {
   const durationDisplay = el(config.ids.duration);
   const volumeControl = el(config.ids.volume);
   let current = 0;
+  let shouldPlay = false; // intenção do usuário: mantém a reprodução viva quando a tela apaga
 
   function updateSelection() {
     list.querySelectorAll('.track-item').forEach((button, index) => {
@@ -140,6 +142,7 @@ function initPlaylist(config) {
   function playTrack(index) {
     if (index < 0 || index >= tracks.length) return;
     current = index;
+    shouldPlay = true;
     audio.src = tracks[index].src;
     titleEl.textContent = tracks[index].title;
     seek.value = 0;
@@ -181,21 +184,28 @@ function initPlaylist(config) {
     if (!audio.src) {
       playTrack(current);
     } else if (audio.paused) {
+      shouldPlay = true;
       audio.play().catch(() => {});
     } else {
+      shouldPlay = false;
       audio.pause();
     }
   });
 
   audio.addEventListener('play', () => {
+    shouldPlay = true;
     playBtn.textContent = 'Ⅱ';
     playBtn.setAttribute('aria-label', 'Pausar');
     updateSelection();
   });
 
+  // Só tratamos como pausa do usuário quando não há intenção de continuar.
+  // Pausas disparadas pelo sistema ao bloquear a tela não mudam o botão.
   audio.addEventListener('pause', () => {
-    playBtn.textContent = '▶';
-    playBtn.setAttribute('aria-label', 'Reproduzir');
+    if (!shouldPlay) {
+      playBtn.textContent = '▶';
+      playBtn.setAttribute('aria-label', 'Reproduzir');
+    }
     updateSelection();
   });
 
@@ -224,6 +234,7 @@ function initPlaylist(config) {
     if (current < tracks.length - 1) {
       playTrack(current + 1);
     } else {
+      shouldPlay = false;
       audio.currentTime = 0;
       playBtn.textContent = '▶';
       playBtn.setAttribute('aria-label', 'Reproduzir');
@@ -246,9 +257,11 @@ function initPlaylist(config) {
         ]
       });
       navigator.mediaSession.setActionHandler('play', () => {
+        shouldPlay = true;
         if (audio.paused) audio.play().catch(() => {});
       });
       navigator.mediaSession.setActionHandler('pause', () => {
+        shouldPlay = false;
         if (!audio.paused) audio.pause();
       });
       navigator.mediaSession.setActionHandler('previoustrack', () => {
@@ -259,20 +272,34 @@ function initPlaylist(config) {
       });
     };
     setMediaSession();
-    audio.addEventListener('play', setMediaSession);
+    audio.addEventListener('play', () => {
+      setMediaSession();
+      if ('setPositionState' in navigator.mediaSession && Number.isFinite(audio.duration)) {
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: audio.duration,
+            playbackRate: audio.playbackRate || 1,
+            position: Math.min(audio.currentTime, audio.duration)
+          });
+        } catch { /* posição não suportada */ }
+      }
+    });
     audio.addEventListener('loadedmetadata', setMediaSession);
   }
 
-  // Retoma a reprodução se o navegador pausar o áudio ao bloquear/desbloquear a tela.
-  let wasPlayingBeforeHide = false;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      wasPlayingBeforeHide = !audio.paused && !audio.ended;
-    } else if (wasPlayingBeforeHide && audio.paused && audio.src) {
+  // O Android/iOS pode pausar o áudio quando a tela apaga. Mantemos a intenção
+  // de reprodução e retomamos em vários eventos para cobrir ambos os sistemas.
+  function resumeIfWanted() {
+    if (shouldPlay && audio.paused && audio.src && !audio.ended) {
       audio.play().catch(() => {});
-      wasPlayingBeforeHide = false;
     }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) resumeIfWanted();
   });
+  window.addEventListener('pageshow', resumeIfWanted);
+  window.addEventListener('focus', resumeIfWanted);
 
   // iOS: evita que o áudio seja interrompido ao bloquear a tela.
   audio.setAttribute('playsinline', '');
